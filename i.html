@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday 🎉</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #020202;
+      cursor: crosshair;
+      overflow: hidden;
+    }
+
+    /* Background images with blend mode */
+    #backgroundImages {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      z-index: 0; /* behind everything */
+    }
+#backgroundImages img {
+  flex: 1;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.75;
+  mix-blend-mode: screen;
+  animation: float 20s ease-in-out infinite alternate;
+  transition: all 1s ease-in-out;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+  100% { transform: translateY(0px); }
+}
+
+    
+    
+
+    canvas {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1; /* above images */
+    }
+
+    h3 {
+  position: absolute;
+  top: -100px; /* start above screen */
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Source Sans Pro", sans-serif;
+  font-size: 3em;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.3;
+  z-index: 2; /* above canvas & images */
+  animation: slideDown 2s forwards, fadeInScale 2s forwards; /* new animations */
+}
+
+@keyframes fadeInScale {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+    h3 span {
+      display: block;
+    }
+
+    .line1, .line2 {
+      color: #ff4ef5;
+      text-shadow: 
+         0 0 5px #ff4ef5,
+         0 0 10px #ff4ef5,
+         0 0 15px #ff4ef5,
+         0 0 20px #ff4ef5,
+         0 0 25px #ff4ef5,
+         0 0 30px #ff4ef5;
+      -webkit-text-stroke: 1px #000000;
+    }
+
+    @keyframes slideDown {
+      0% { top: -100px; }
+      100% { top: 10%; }
+    }
+
+    #birthdayMsg {
+      position: absolute;
+      bottom: 5%;
+      width: 80%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ffffff;
+      font-family: "Source Sans Pro", sans-serif;
+      font-size: 1.5em;
+      text-align: center;
+      line-height: 1.5;
+      z-index: 3;
+      opacity: 0;
+    }
+
+    /* Intro page */
+    #introPage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #020202;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    #introPage h1 {
+      color: #ffffff;
+      font-family: "Source Sans Pro", sans-serif;
+      font-size: 3em;
+      text-align: center;
+      animation: glow 1.5s infinite alternate;
+    }
+
+    @keyframes glow {
+      0% { text-shadow: 0 0 10px #ff4ef5, 0 0 20px #ff4ef5; }
+      100% { text-shadow: 0 0 20px #ff4ef5, 0 0 40px #ff4ef5; }
+    }
+#liveClock {
+  text-shadow: 0 0 10px #ff4ef5, 0 0 20px #ff4ef5;
+  animation: glow 1.5s infinite alternate;
+}
+
+@keyframes glow {
+  0% { text-shadow: 0 0 10px #ff4ef5, 0 0 20px #ff4ef5; }
+  100% { text-shadow: 0 0 20px #ff4ef5, 0 0 40px #ff4ef5; }
+}
+
+  </style>
+</head>
+<body>
+    <audio autoplay loop>
+  <source src="WhatsApp Audio 2025-10-05 at 11.26.27 PM.mpeg" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+
+  <!-- Intro Page -->
+  <div id="introPage">
+    <h1>🎉 Welcome! Click here for a surprise 🎉</h1>
+  </div>
+
+  <!-- Top text -->
+  <h3>
+    <span class="line1">Wish You Many More Happy</span>
+    <span class="line2">Returns Of The NANDINI</span>
+  </h3>
+<div id="liveClock" style="
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffffff;
+    font-family: 'Source Sans Pro', sans-serif;
+    font-size: 2em;
+    text-align: center;
+    z-index: 3;
+">
+  Loading time...
+</div>
+
+
+  <!-- Background images -->
+  <div id="backgroundImages">
+    <img src="img1.jpeg" alt="Image 1">
+    <img src="img2.jpeg" alt="Image 2">
+    <img src="img3.jpeg" alt="Image 3">
+  </div>
+
+  <!-- Canvas for fireworks -->
+  <canvas id="birthday"></canvas>
+
+  <!-- Bottom paragraph -->
+  <p id="birthdayMsg">
+🎉 Happy Birthday! 🎂
+Wishing you a day filled with love, laughter, and happiness.
+May all your dreams come true and your year ahead be as amazing as you are.
+Stay happy, stay blessed, and keep smiling always! 💖
+  </p>
+
+  <script>
+    // ------------------ Intro Page ------------------
+    const introPage = document.getElementById('introPage');
+    introPage.addEventListener('click', () => {
+      introPage.style.display = 'none';
+    });
+
+    // ------------------ Fireworks ------------------
+    const PI2 = Math.PI * 2;
+    const random = (min, max) => Math.random() * (max - min + 1) + min | 0;
+    const timestamp = _ => new Date().getTime();
+
+    class Birthday {
+      constructor() {
+        this.resize();
+        this.fireworks = [];
+        this.counter = 0;
+      }
+
+      resize() {
+        this.width = canvas.width = window.innerWidth;
+        let center = this.width / 2 | 0;
+        this.spawnA = center - center / 4 | 0;
+        this.spawnB = center + center / 4 | 0;
+        this.height = canvas.height = window.innerHeight;
+        this.spawnC = this.height * .1;
+        this.spawnD = this.height * .5;
+      }
+
+      onClick(evt) {
+        let x = evt.clientX || (evt.touches && evt.touches[0].pageX);
+        let y = evt.clientY || (evt.touches && evt.touches[0].pageY);
+
+        let count = random(3, 5);
+        for (let i = 0; i < count; i++) {
+          this.fireworks.push(new Firework(
+            random(this.spawnA, this.spawnB),
+            this.height,
+            x,
+            y,
+            random(0, 260),
+            random(30, 110)
+          ));
+        }
+        this.counter = -1;
+      }
+
+      update(delta) {
+        ctx.globalCompositeOperation = 'hard-light';
+        ctx.fillStyle = `rgba(20,20,20,${0.1 * delta})`; // reduced opacity
+        ctx.fillRect(0, 0, this.width, this.height);
+
+        ctx.globalCompositeOperation = 'lighter';
+        for (let firework of this.fireworks) firework.update(delta);
+
+        this.counter += delta * 3;
+        if (this.counter >= 1) {
+          this.fireworks.push(new Firework(
+            random(this.spawnA, this.spawnB),
+            this.height,
+            random(0, this.width),
+            random(this.spawnC, this.spawnD),
+            random(0, 360),
+            random(30, 110)
+          ));
+          this.counter = 0;
+        }
+
+        if (this.fireworks.length > 1000)
+          this.fireworks = this.fireworks.filter(firework => !firework.dead);
+      }
+    }
+
+    class Firework {
+      constructor(x, y, targetX, targetY, shade, offsprings) {
+        this.dead = false;
+        this.offsprings = offsprings;
+        this.x = x;
+        this.y = y;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.shade = shade;
+        this.history = [];
+      }
+
+      update(delta) {
+        if (this.dead) return;
+        let xDiff = this.targetX - this.x;
+        let yDiff = this.targetY - this.y;
+
+        if (Math.abs(xDiff) > 3 || Math.abs(yDiff) > 3) {
+          this.x += xDiff * 2 * delta;
+          this.y += yDiff * 2 * delta;
+          this.history.push({ x: this.x, y: this.y });
+          if (this.history.length > 20) this.history.shift();
+        } else {
+          if (this.offsprings && !this.madeChilds) {
+            let babies = this.offsprings / 2;
+            for (let i = 0; i < babies; i++) {
+              let targetX = this.x + this.offsprings * Math.cos(PI2 * i / babies) | 0;
+              let targetY = this.y + this.offsprings * Math.sin(PI2 * i / babies) | 0;
+              birthday.fireworks.push(new Firework(this.x, this.y, targetX, targetY, this.shade, 0));
+            }
+          }
+          this.madeChilds = true;
+          this.history.shift();
+        }
+
+        if (this.history.length === 0) this.dead = true;
+        else if (this.offsprings) {
+          for (let i = 0; i < this.history.length; i++) {
+            let point = this.history[i];
+            ctx.beginPath();
+            ctx.fillStyle = 'hsl(' + this.shade + ',100%,' + i + '%)';
+            ctx.arc(point.x, point.y, 1, 0, PI2, false);
+            ctx.fill();
+          }
+        } else {
+          ctx.beginPath();
+          ctx.fillStyle = 'hsl(' + this.shade + ',100%,50%)';
+          ctx.arc(this.x, this.y, 1, 0, PI2, false);
+          ctx.fill();
+        }
+      }
+    }
+
+    let canvas = document.getElementById('birthday');
+    let ctx = canvas.getContext('2d');
+    let then = timestamp();
+    let birthday = new Birthday();
+
+    window.onresize = () => birthday.resize();
+    document.onclick = evt => birthday.onClick(evt);
+    document.ontouchstart = evt => birthday.onClick(evt);
+
+    (function loop() {
+      requestAnimationFrame(loop);
+      let now = timestamp();
+      let delta = now - then;
+      then = now;
+      birthday.update(delta / 1000);
+    })();
+
+    // ------------------ Typing effect ------------------
+    const msg = document.getElementById('birthdayMsg');
+    const text = msg.innerHTML.split('');
+    msg.innerHTML = '';
+
+    let i = 0;
+    function typeWriter() {
+      if(i < text.length){
+        msg.innerHTML += text[i];
+        i++;
+        setTimeout(typeWriter, 50);
+      }
+    }
+
+    window.onload = () => {
+      msg.style.opacity = 1;
+      typeWriter();
+    };
+    // ---------- Live Date & Time ----------
+const clockEl = document.getElementById('liveClock');
+
+function updateClock() {
+  const now = new Date();
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  const dayName = days[now.getDay()];
+  const monthName = months[now.getMonth()];
+  const date = now.getDate();
+  const year = now.getFullYear();
+
+  let hours = now.getHours();
+  let minutes = now.getMinutes();
+  let seconds = now.getSeconds();
+  let ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12;
+  hours = hours ? hours : 12; // handle 0 as 12
+
+  // Add leading zeros
+  minutes = minutes < 10 ? "0"+minutes : minutes;
+  seconds = seconds < 10 ? "0"+seconds : seconds;
+
+  clockEl.innerHTML = `${dayName}, ${monthName} ${date}, ${year} <br> ${hours}:${minutes}:${seconds} ${ampm}`;
+}
+
+// Update every second
+setInterval(updateClock, 1000);
+updateClock(); // initial call
+
+  </script>
+  
+
+</body>
+</html>
